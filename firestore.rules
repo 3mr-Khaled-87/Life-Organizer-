@@ -1,0 +1,313 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core zero-trust helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // --- Entity Validation Blueprints ---
+
+    function isValidTask(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.notes is string && data.notes.size() <= 400 &&
+             data.category in ['GENERAL', 'WORK', 'RELIGION', 'HEALTH', 'FINANCE', 'PERSONAL'] &&
+             data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+             data.scheduledTime is string && data.scheduledTime.size() <= 30 &&
+             data.completed is bool &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkout(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.workoutType in ['STRENGTH', 'CARDIO', 'FLEXIBILITY', 'SPORTS'] &&
+             data.sets is int && data.sets >= 0 && data.sets <= 100 &&
+             data.reps is int && data.reps >= 0 && data.reps <= 500 &&
+             data.durationMinutes is int && data.durationMinutes >= 0 && data.durationMinutes <= 600 &&
+             data.caloriesBurned is int && data.caloriesBurned >= 0 && data.caloriesBurned <= 5000 &&
+             data.completed is bool &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMeal(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.mealType in ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'] &&
+             data.calories is int && data.calories >= 0 && data.calories <= 5000 &&
+             data.proteinGrams is int && data.proteinGrams >= 0 && data.proteinGrams <= 500 &&
+             data.carbsGrams is int && data.carbsGrams >= 0 && data.carbsGrams <= 1000 &&
+             data.fatGrams is int && data.fatGrams >= 0 && data.fatGrams <= 500 &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHydration(data, userId, dateKeyId) {
+      return data.userId == userId &&
+             data.dateKey == dateKeyId &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.cups is int && data.cups >= 0 && data.cups <= 30 &&
+             data.targetCups is int && data.targetCups >= 1 && data.targetCups <= 30 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidQuranWird(data, userId) {
+      return data.userId == userId &&
+             data.wirdType in ['READING', 'MEMORIZATION'] &&
+             data.surahName is string && data.surahName.size() >= 1 && data.surahName.size() <= 80 &&
+             data.juzNumber is int && data.juzNumber >= 0 && data.juzNumber <= 30 &&
+             data.ayahRange is string && data.ayahRange.size() <= 60 &&
+             data.targetUnits is int && data.targetUnits >= 1 && data.targetUnits <= 604 &&
+             data.completedUnits is int && data.completedUnits >= 0 && data.completedUnits <= 604 &&
+             data.completed is bool &&
+             data.notes is string && data.notes.size() <= 400 &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.txType in ['INCOME', 'EXPENSE'] &&
+             data.amount is number && data.amount >= 0 && data.amount <= 100000000 &&
+             data.category in ['SALARY', 'BUSINESS', 'FOOD', 'HOUSING', 'TRANSPORT', 'HEALTH', 'CHARITY', 'SAVINGS', 'OTHER'] &&
+             data.notes is string && data.notes.size() <= 300 &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.status in ['ACTIVE', 'PAUSED', 'COMPLETED'] &&
+             data.deadline is string && data.deadline.size() <= 30 &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+             isBoundedStringList(data.milestones, 20) &&
+             isBoundedStringList(data.completedMilestones, 20) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAiMessage(data, userId) {
+      return data.userId == userId &&
+             data.role in ['USER', 'MODEL'] &&
+             data.domain in ['ALL', 'RELIGIOUS', 'SPORTS', 'HEALTH', 'ORGANIZATION', 'MANAGEMENT'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 12000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAiPlan(data, userId) {
+      return data.userId == userId &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 2000 &&
+             data.spiritualAdvice is string && data.spiritualAdvice.size() <= 1000 &&
+             data.healthAdvice is string && data.healthAdvice.size() <= 1000 &&
+             isBoundedStringList(data.scheduleItems, 25) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- User-Scoped Subcollections ---
+
+    match /users/{userId} {
+
+      match /tasks/{taskId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'notes', 'category', 'priority', 'scheduledTime', 'completed', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'notes', 'category', 'priority', 'scheduledTime', 'completed', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         isValidTask(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         isValidTask(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'notes', 'category', 'priority', 'scheduledTime', 'completed', 'dateKey', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /workouts/{workoutId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(workoutId);
+        allow create: if isOwner(userId) &&
+                         isValidId(workoutId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'workoutType', 'sets', 'reps', 'durationMinutes', 'caloriesBurned', 'completed', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'workoutType', 'sets', 'reps', 'durationMinutes', 'caloriesBurned', 'completed', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         isValidWorkout(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(workoutId) &&
+                         isValidWorkout(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'workoutType', 'sets', 'reps', 'durationMinutes', 'caloriesBurned', 'completed', 'dateKey', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(workoutId);
+      }
+
+      match /meals/{mealId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(mealId);
+        allow create: if isOwner(userId) &&
+                         isValidId(mealId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'mealType', 'calories', 'proteinGrams', 'carbsGrams', 'fatGrams', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'mealType', 'calories', 'proteinGrams', 'carbsGrams', 'fatGrams', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         isValidMeal(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(mealId) &&
+                         isValidMeal(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'mealType', 'calories', 'proteinGrams', 'carbsGrams', 'fatGrams', 'dateKey', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(mealId);
+      }
+
+      match /hydration/{dateKey} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow create: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         incoming().keys().hasAll(['userId', 'dateKey', 'cups', 'targetCups', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dateKey', 'cups', 'targetCups', 'createdAt', 'updatedAt']) &&
+                         isValidHydration(incoming(), userId, dateKey);
+        allow update: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         isValidHydration(incoming(), userId, dateKey) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['cups', 'targetCups', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+
+      match /quran_wirds/{wirdId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(wirdId);
+        allow create: if isOwner(userId) &&
+                         isValidId(wirdId) &&
+                         incoming().keys().hasAll(['userId', 'wirdType', 'surahName', 'juzNumber', 'ayahRange', 'targetUnits', 'completedUnits', 'completed', 'notes', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'wirdType', 'surahName', 'juzNumber', 'ayahRange', 'targetUnits', 'completedUnits', 'completed', 'notes', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         isValidQuranWird(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(wirdId) &&
+                         isValidQuranWird(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['completedUnits', 'completed', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['wirdType', 'surahName', 'juzNumber', 'ayahRange', 'targetUnits', 'completedUnits', 'completed', 'notes', 'dateKey', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(wirdId);
+      }
+
+      match /transactions/{txId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(txId);
+        allow create: if isOwner(userId) &&
+                         isValidId(txId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'txType', 'amount', 'category', 'notes', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'txType', 'amount', 'category', 'notes', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         isValidTransaction(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(txId) &&
+                         isValidTransaction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'txType', 'amount', 'category', 'notes', 'dateKey', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(txId);
+      }
+
+      match /projects/{projectId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'description', 'status', 'deadline', 'progressPercent', 'milestones', 'completedMilestones', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'description', 'status', 'deadline', 'progressPercent', 'milestones', 'completedMilestones', 'createdAt', 'updatedAt']) &&
+                         isValidProject(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidProject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'progressPercent', 'completedMilestones', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'status', 'deadline', 'progressPercent', 'milestones', 'completedMilestones', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /ai_messages/{msgId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(msgId);
+        allow create: if isOwner(userId) &&
+                         isValidId(msgId) &&
+                         incoming().keys().hasAll(['userId', 'role', 'domain', 'content', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'role', 'domain', 'content', 'createdAt']) &&
+                         isValidAiMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(msgId);
+      }
+
+      match /ai_plans/{planId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(planId);
+        allow create: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         incoming().keys().hasAll(['userId', 'dateKey', 'summary', 'spiritualAdvice', 'healthAdvice', 'scheduleItems', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dateKey', 'summary', 'spiritualAdvice', 'healthAdvice', 'scheduleItems', 'createdAt', 'updatedAt']) &&
+                         isValidAiPlan(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(planId) &&
+                         isValidAiPlan(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dateKey', 'summary', 'spiritualAdvice', 'healthAdvice', 'scheduleItems', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(planId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Amr App",
+  "description": "تطبيق شخصي متكامل لإدارة المهام والتمارين والنظام الغذائي والأوراد القرآنية والماليات والمشروعات بدعم الذكاء الاصطناعي والمزامنة السحابية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

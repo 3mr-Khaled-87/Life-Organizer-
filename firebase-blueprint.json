@@ -1,0 +1,195 @@
+{
+  "entities": {
+    "TaskItem": {
+      "title": "TaskItem",
+      "description": "A user's daily task with category, priority, scheduled time, and completion state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID matching request.auth.uid" },
+        "title": { "type": "string", "description": "Task title (1..120 chars)" },
+        "notes": { "type": "string", "description": "Optional notes (0..400 chars)" },
+        "category": { "type": "string", "enum": ["GENERAL", "WORK", "RELIGION", "HEALTH", "FINANCE", "PERSONAL"] },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "scheduledTime": { "type": "string", "description": "Planned time label e.g. 07:30 (0..30 chars)" },
+        "completed": { "type": "boolean", "description": "Completion flag" },
+        "dateKey": { "type": "string", "description": "YYYY-MM-DD date key" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "notes", "category", "priority", "scheduledTime", "completed", "dateKey", "createdAt", "updatedAt"]
+    },
+    "WorkoutItem": {
+      "title": "WorkoutItem",
+      "description": "A logged or planned workout exercise.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "workoutType": { "type": "string", "enum": ["STRENGTH", "CARDIO", "FLEXIBILITY", "SPORTS"] },
+        "sets": { "type": "integer" },
+        "reps": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "caloriesBurned": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "workoutType", "sets", "reps", "durationMinutes", "caloriesBurned", "completed", "dateKey", "createdAt", "updatedAt"]
+    },
+    "MealItem": {
+      "title": "MealItem",
+      "description": "A daily nutrition meal entry with calories and macros.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "mealType": { "type": "string", "enum": ["BREAKFAST", "LUNCH", "DINNER", "SNACK"] },
+        "calories": { "type": "integer" },
+        "proteinGrams": { "type": "integer" },
+        "carbsGrams": { "type": "integer" },
+        "fatGrams": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "mealType", "calories", "proteinGrams", "carbsGrams", "fatGrams", "dateKey", "createdAt", "updatedAt"]
+    },
+    "HydrationLog": {
+      "title": "HydrationLog",
+      "description": "Daily water intake counter keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "cups": { "type": "integer" },
+        "targetCups": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "cups", "targetCups", "createdAt", "updatedAt"]
+    },
+    "QuranWird": {
+      "title": "QuranWird",
+      "description": "Quran reading or memorization/revision daily wird entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "wirdType": { "type": "string", "enum": ["READING", "MEMORIZATION"] },
+        "surahName": { "type": "string" },
+        "juzNumber": { "type": "integer" },
+        "ayahRange": { "type": "string" },
+        "targetUnits": { "type": "integer" },
+        "completedUnits": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "wirdType", "surahName", "juzNumber", "ayahRange", "targetUnits", "completedUnits", "completed", "notes", "dateKey", "createdAt", "updatedAt"]
+    },
+    "FinanceTransaction": {
+      "title": "FinanceTransaction",
+      "description": "Personal income or expense financial record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "txType": { "type": "string", "enum": ["INCOME", "EXPENSE"] },
+        "amount": { "type": "number" },
+        "category": { "type": "string", "enum": ["SALARY", "BUSINESS", "FOOD", "HOUSING", "TRANSPORT", "HEALTH", "CHARITY", "SAVINGS", "OTHER"] },
+        "notes": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "txType", "amount", "category", "notes", "dateKey", "createdAt", "updatedAt"]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Personal or professional project with bounded milestones and progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED", "COMPLETED"] },
+        "deadline": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "milestones": { "type": "array" },
+        "completedMilestones": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "status", "deadline", "progressPercent", "milestones", "completedMilestones", "createdAt", "updatedAt"]
+    },
+    "AiChatMessage": {
+      "title": "AiChatMessage",
+      "description": "Message stored in the user's multi-domain AI coach chat history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "MODEL"] },
+        "domain": { "type": "string", "enum": ["ALL", "RELIGIOUS", "SPORTS", "HEALTH", "ORGANIZATION", "MANAGEMENT"] },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "domain", "content", "createdAt"]
+    },
+    "AiDailyPlan": {
+      "title": "AiDailyPlan",
+      "description": "Structured daily plan generated by Gemini from user life data.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "summary": { "type": "string" },
+        "spiritualAdvice": { "type": "string" },
+        "healthAdvice": { "type": "string" },
+        "scheduleItems": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "summary", "spiritualAdvice", "healthAdvice", "scheduleItems", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskItem" },
+      "description": "User-scoped daily tasks collection"
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutItem" },
+      "description": "User-scoped workouts collection"
+    },
+    "/users/{userId}/meals/{mealId}": {
+      "schema": { "$ref": "#/entities/MealItem" },
+      "description": "User-scoped daily nutrition meals collection"
+    },
+    "/users/{userId}/hydration/{dateKey}": {
+      "schema": { "$ref": "#/entities/HydrationLog" },
+      "description": "User-scoped daily water intake logs keyed by date"
+    },
+    "/users/{userId}/quran_wirds/{wirdId}": {
+      "schema": { "$ref": "#/entities/QuranWird" },
+      "description": "User-scoped Quran reading and memorization wirds"
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/FinanceTransaction" },
+      "description": "User-scoped income and expense records"
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectItem" },
+      "description": "User-scoped personal and professional projects"
+    },
+    "/users/{userId}/ai_messages/{msgId}": {
+      "schema": { "$ref": "#/entities/AiChatMessage" },
+      "description": "User-scoped AI chatbot conversation history"
+    },
+    "/users/{userId}/ai_plans/{planId}": {
+      "schema": { "$ref": "#/entities/AiDailyPlan" },
+      "description": "User-scoped AI-generated daily plans"
+    }
+  }
+}

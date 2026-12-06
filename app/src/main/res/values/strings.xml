@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Amr App</string>
+    <string name="app_tagline">إدارة ذكية ومتوازنة ليومك، دينك، صحتك، ومشاريعك</string>
+    <string name="sign_in_with_google">تسجيل الدخول بحساب Google</string>
+    <string name="sign_in_subtitle">زامِن مهامك وأورادك وتمارينك ومالياتك بأمان في السحابة</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_tasks">المهام</string>
+    <string name="nav_quran">القرآن</string>
+    <string name="nav_ai">المساعد الذكي</string>
+    <string name="nav_modules">الأقسام</string>
+    <string name="module_workouts">التمارين</string>
+    <string name="module_diet">الغذاء</string>
+    <string name="module_finance">الماليات</string>
+    <string name="module_projects">المشروعات</string>
+    <string name="toggle_theme_desc">تبديل الوضع النهاري والليلي</string>
+    <string name="sign_out">تسجيل الخروج</string>
+    <string name="back_desc">العودة</string>
+    <string name="ai_organize_day">نظّم يومي تلقائياً</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="add">إضافة</string>
+</resources>
